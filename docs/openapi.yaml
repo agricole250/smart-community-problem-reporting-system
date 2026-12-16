@@ -2,11 +2,6 @@ openapi: 3.0.3
 info:
   title: Smart Community Problem Reporting System API
   version: 1.0.0
-  description: |
-    Versioned REST API for community issue reporting and department processing.
-    Protected operations require a Laravel Sanctum bearer token. Role-based
-    access rules are enforced by the API. This is an assessment demonstration,
-    not an integration with a real government office or emergency service.
 servers:
   - url: /api/v1
     description: Same-origin local or deployed API
