@@ -21,6 +21,51 @@ class ReportWorkflowTest extends TestCase
         $this->seed();
     }
 
+    public function test_report_creation_requires_authentication_and_citizen_role(): void
+    {
+        $category = Category::where('name', 'Road damage / potholes')->firstOrFail();
+        $payload = [
+            'category_id' => $category->id,
+            'title' => 'Large pothole near the market',
+            'description' => 'A large pothole is creating a dangerous hazard for road users.',
+            'location' => 'Near the central market entrance',
+        ];
+
+        $this->postJson('/api/v1/reports', $payload)
+            ->assertUnauthorized();
+
+        $staff = User::where('email', 'staff@scrs.local')->firstOrFail();
+        $this->actingAs($staff, 'sanctum')
+            ->postJson('/api/v1/reports', $payload)
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_registered_citizen_can_create_report_with_login_token(): void
+    {
+        $registration = $this->postJson('/api/v1/auth/register', [
+            'full_name' => 'Report Submitter',
+            'email' => 'report.submitter@example.test',
+            'phone' => '+250780000000',
+            'password' => 'StrongPassword123',
+            'password_confirmation' => 'StrongPassword123',
+        ])->assertCreated();
+
+        $category = Category::where('name', 'Road damage / potholes')->firstOrFail();
+
+        $this->withToken($registration->json('data.token'))
+            ->postJson('/api/v1/reports', [
+                'category_id' => $category->id,
+                'title' => 'Large pothole near the market',
+                'description' => 'A large pothole is creating a dangerous hazard for road users.',
+                'location' => 'Near the central market entrance',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'submitted')
+            ->assertJsonPath('data.active_assignment.department.name', 'Infrastructure Department');
+    }
+
     public function test_citizen_report_is_routed_to_category_department_and_is_private(): void
     {
         $citizen = User::where('email', 'citizen@scrs.local')->firstOrFail();

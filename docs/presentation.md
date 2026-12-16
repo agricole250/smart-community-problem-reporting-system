@@ -36,7 +36,7 @@ The sample accounts are seeded only in local/testing environments. Set a private
 
 1. Start the Laravel server and open `/api/docs` on the same host and port.
 2. Expand `GET /health` and `GET /categories`, select **Try it out**, then **Execute**.
-3. Use **Authorize** with a local demo bearer token before demonstrating protected requests.
+3. Run **Login - citizen** before protected requests; the local Swagger UI automatically applies the returned bearer token for the current page session.
 4. The UI loads the OpenAPI definition from the same origin, so it avoids Swagger Editor's cross-origin requests. Its pinned Swagger UI assets load from jsDelivr and require internet access.
 
 ## Technical questions to prepare for
