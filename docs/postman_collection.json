@@ -1,0 +1,576 @@
+{
+  "info": {
+    "_postman_id": "a9ee4b0d-ff9b-4cdf-9e03-cda2ac4f7f2c",
+    "name": "SCRS API v1",
+    "description": "Assessment-ready workflow collection for the Smart Community Problem Reporting System. Set baseUrl and demoPassword in collection variables. Tokens are held only in your local Postman collection state.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "demoPassword", "value": "ChangeMe123!" },
+    { "key": "registrationEmail", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "departmentId", "value": "" },
+    { "key": "reportId", "value": "" },
+    { "key": "imageId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "newDepartmentId", "value": "" },
+    { "key": "newCategoryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health and documentation",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "OpenAPI YAML",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/openapi.yaml"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register citizen",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Citizen\",\n  \"email\": \"{{registrationEmail}}\",\n  \"phone\": \"+250780000000\",\n  \"password\": \"{{demoPassword}}\",\n  \"password_confirmation\": \"{{demoPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('registrationEmail', `postman-${Date.now()}@example.test`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registration returns 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - citizen",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman citizen demo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns a bearer token', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - department staff",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman department demo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - administrator",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman administrator demo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+250780000001\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Change password (revokes tokens)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{demoPassword}}\",\n  \"password\": \"ReplaceWithNewPassword123\",\n  \"password_confirmation\": \"ReplaceWithNewPassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/change-password"
+          },
+          "description": "Run only if you intend to change the demo account password. All tokens are revoked."
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reference data",
+      "item": [
+        {
+          "name": "List departments",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "List categories (saves IDs)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data.length) {",
+                  "const categories = pm.response.json().data;",
+                  "const category = categories.find(item => item.name === 'Road damage / potholes') || categories[0];",
+                  "  pm.collectionVariables.set('categoryId', category.id);",
+                  "  if (category.department) pm.collectionVariables.set('departmentId', category.department.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get category",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "List roles (administrator)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/roles"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citizen report workflow",
+      "item": [
+        {
+          "name": "Create report (saves reportId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": {{categoryId}},\n  \"title\": \"Pothole near the community market\",\n  \"description\": \"A deep pothole is creating a dangerous hazard for road users and pedestrians.\",\n  \"location\": \"Near the central market entrance\",\n  \"district\": \"Gasabo\",\n  \"sector\": \"Kimironko\",\n  \"latitude\": -1.9441,\n  \"longitude\": 30.1014\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report is created and automatically assigned', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('reportId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/my-reports"
+          }
+        },
+        {
+          "name": "List visible reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports?per_page=15"
+          }
+        },
+        {
+          "name": "Get report and history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "Update submitted report",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pothole outside the community market\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "List report images",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{reportId}}/images"
+          }
+        },
+        {
+          "name": "Upload report image",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/images"
+          },
+          "description": "Select a JPEG, PNG, or WebP file no larger than 5 MB."
+        },
+        {
+          "name": "Download image",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/{{reportId}}/images/{{imageId}}/download"
+          }
+        },
+        {
+          "name": "Reopen report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"The issue has returned and needs another inspection.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/reopen"
+          },
+          "description": "Run after the department has resolved/rejected the report and after logging back in as its citizen."
+        },
+        {
+          "name": "Archive submitted report",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "description": "Optional destructive example: only run for a disposable submitted report. Deletion is a soft archive; do not run before the staff workflow."
+        },
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data.length) pm.collectionVariables.set('notificationId', pm.response.json().data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department workflow",
+      "item": [
+        {
+          "name": "List department reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/department/reports"
+          }
+        },
+        {
+          "name": "Assign report to department/staff",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_id\": {{departmentId}},\n  \"assigned_to\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/assign"
+          },
+          "description": "Log in as an administrator or a manager assigned to this report's department."
+        },
+        {
+          "name": "Move report under review",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"under_review\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/status"
+          }
+        },
+        {
+          "name": "Move report in progress",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"remarks\": \"A repair team has been assigned.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/status"
+          }
+        },
+        {
+          "name": "Resolve report",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"remarks\": \"The repair has been completed and checked.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/reports/{{reportId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator management and dashboard",
+      "item": [
+        {
+          "name": "List users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users?per_page=15" }
+        },
+        {
+          "name": "Create department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Department\",\n  \"description\": \"Temporary department for API demonstration.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newDepartmentId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman test category\",\n  \"description\": \"Category for administrator CRUD demonstration.\",\n  \"department_id\": {{newDepartmentId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newCategoryId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated through the administrator API.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/categories/{{newCategoryId}}"
+          }
+        },
+        {
+          "name": "Deactivate category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categories/{{newCategoryId}}"
+          }
+        },
+        {
+          "name": "Deactivate department",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/departments/{{newDepartmentId}}"
+          },
+          "description": "Deactivates the department and its active categories."
+        },
+        {
+          "name": "Dashboard summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" }
+        },
+        {
+          "name": "Dashboard by category",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/categories" }
+        },
+        {
+          "name": "Dashboard by department",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/departments" }
+        },
+        {
+          "name": "Dashboard by status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/statuses" }
+        }
+      ]
+    }
+  ]
+}
