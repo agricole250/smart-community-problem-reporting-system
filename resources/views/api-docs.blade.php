@@ -12,10 +12,6 @@
     >
 </head>
 <body>
-    <p>
-        After a successful login in Swagger, this page automatically uses the bearer token for subsequent API requests.
-        The token is kept in memory only and is cleared on logout or page reload.
-    </p>
     <div id="swagger-ui"></div>
     <script
         src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"
