@@ -101,6 +101,7 @@ paths:
     post:
       tags: [Authentication]
       summary: Revoke the current bearer token
+      description: Revokes only the bearer token used for this request. Other sessions remain signed in.
       responses:
         '200':
           $ref: '#/components/responses/Success'
