@@ -16,4 +16,13 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_swagger_ui_is_available_and_loads_the_local_openapi_specification(): void
+    {
+        $this->get('/api/docs')
+            ->assertOk()
+            ->assertSee('swagger-ui')
+            ->assertSee('/api/v1/openapi.yaml')
+            ->assertSee('swagger-ui-bundle.js');
+    }
 }

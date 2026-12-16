@@ -8,8 +8,8 @@ info:
     access rules are enforced by the API. This is an assessment demonstration,
     not an integration with a real government office or emergency service.
 servers:
-  - url: http://127.0.0.1:8000/api/v1
-    description: Local development
+  - url: /api/v1
+    description: Same-origin local or deployed API
   - url: https://YOUR_HOSTED_DOMAIN/api/v1
     description: Replace with the verified deployment URL
 security:

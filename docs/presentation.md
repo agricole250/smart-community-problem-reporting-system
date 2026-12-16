@@ -32,6 +32,13 @@ The sample accounts are seeded only in local/testing environments. Set a private
 6. Log in using the manager/staff account to change status. Login overwrites the collection's `token`; use the administrator account for dashboard and CRUD operations.
 7. Restore the citizen token before showing the citizen's reopen/notification flow.
 
+## Swagger UI presentation
+
+1. Start the Laravel server and open `/api/docs` on the same host and port.
+2. Expand `GET /health` and `GET /categories`, select **Try it out**, then **Execute**.
+3. Use **Authorize** with a local demo bearer token before demonstrating protected requests.
+4. The UI loads the OpenAPI definition from the same origin, so it avoids Swagger Editor's cross-origin requests. Its pinned Swagger UI assets load from jsDelivr and require internet access.
+
 ## Technical questions to prepare for
 
 **Why use a relational database?**  

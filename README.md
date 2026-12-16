@@ -127,6 +127,7 @@ Only authorized department users or administrators can update workflow status. A
 ## API usage
 
 - OpenAPI file: [`docs/openapi.yaml`](docs/openapi.yaml)
+- Interactive Swagger UI: `http://127.0.0.1:8000/api/docs` when running locally (use your server's port if it differs).
 - Postman collection: [`docs/postman_collection.json`](docs/postman_collection.json)
 - All API routes are under `/api/v1`.
 - Protected routes require `Authorization: Bearer <token>`; public endpoints are registration, login, health, OpenAPI, and active department/category reads.
