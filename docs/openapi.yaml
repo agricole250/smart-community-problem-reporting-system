@@ -66,7 +66,7 @@ paths:
   /auth/login:
     post:
       tags: [Authentication]
-      summary: Authenticate and issue a Sanctum token
+      summary: Authenticate and issue a bearer token
       description: Public. Limited to five attempts per minute per client.
       security: []
       requestBody:
@@ -78,7 +78,6 @@ paths:
             example:
               email: citizen@scrs.local
               password: ChangeMe123!
-              device_name: Postman
       responses:
         '200':
           description: Credentials accepted.
@@ -895,7 +894,7 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: Sanctum token
+      bearerFormat: Opaque bearer token
       description: Paste the plaintext token returned by login or registration.
   parameters:
     UserId:
@@ -1041,7 +1040,6 @@ components:
       properties:
         email: { type: string, format: email }
         password: { type: string }
-        device_name: { type: string, maxLength: 100, example: Postman }
     ProfileUpdate:
       type: object
       minProperties: 1

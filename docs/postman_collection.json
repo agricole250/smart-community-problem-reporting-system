@@ -97,7 +97,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"citizen@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman citizen demo\"\n}",
+              "raw": "{\n  \"email\": \"citizen@scrs.local\",\n  \"password\": \"{{demoPassword}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/auth/login"
@@ -123,7 +123,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"staff@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman department demo\"\n}",
+              "raw": "{\n  \"email\": \"staff@scrs.local\",\n  \"password\": \"{{demoPassword}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/auth/login"
@@ -148,7 +148,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@scrs.local\",\n  \"password\": \"{{demoPassword}}\",\n  \"device_name\": \"Postman administrator demo\"\n}",
+              "raw": "{\n  \"email\": \"admin@scrs.local\",\n  \"password\": \"{{demoPassword}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/auth/login"

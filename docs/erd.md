@@ -119,9 +119,9 @@ erDiagram
 - Report images and status-history records belong to one report and one actor/uploader. Image file paths are private storage paths, not public URLs.
 - Notifications belong to a user and may reference a report. A recipient can only read or mark their own notifications as read.
 - Reports are archived with `deleted_at`; delete does not erase the audit trail or physical database row.
-- `personal_access_tokens` is Laravel Sanctum's polymorphic token table. `tokenable_type` and `tokenable_id` identify the user.
-- Foreign keys and unique constraints are created by the Laravel migrations. Workflow transitions and the one-active-assignment rule are enforced transactionally in application logic.
+- `personal_access_tokens` is the existing token table retained for compatibility with the preserved database. `tokenable_type` and `tokenable_id` identify the user.
+- The Prisma schema maps the existing foreign keys and unique constraints. Workflow transitions and assignments are enforced transactionally in the API.
 
-## Implemented migrations
+## Existing database schema
 
-The schema is created by `database/migrations`. In a clean environment, run `php artisan migrate --seed`; do not manually create these tables and then run the same migrations a second time.
+Prisma models in `prisma/schema.prisma` describe the existing Neon schema. The API does not include a migration or seed operation; do not reset or push schema changes to the populated database without separate approval.

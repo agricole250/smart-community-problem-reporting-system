@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          BigInt     @id @default(autoincrement())
+  slug        String     @unique @db.VarChar(40)
+  name        String     @db.VarChar(80)
+  description String?
+  createdAt   DateTime?  @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime?  @map("updated_at") @db.Timestamp(0)
+  users       User[]
+
+  @@map("roles")
+}
+
+model Department {
+  id              BigInt             @id @default(autoincrement())
+  name            String             @unique @db.VarChar(120)
+  description     String?
+  email           String?
+  phone           String?            @db.VarChar(30)
+  isActive        Boolean            @default(true) @map("is_active")
+  createdAt       DateTime?          @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime?          @map("updated_at") @db.Timestamp(0)
+  users           User[]
+  categories      Category[]
+  reportAssignments ReportAssignment[]
+
+  @@index([isActive])
+  @@map("departments")
+}
+
+model User {
+  id                 BigInt             @id @default(autoincrement())
+  fullName           String             @map("full_name")
+  email              String             @unique
+  phone              String?            @db.VarChar(30)
+  emailVerifiedAt    DateTime?          @map("email_verified_at") @db.Timestamp(0)
+  password           String
+  roleId             BigInt             @map("role_id")
+  departmentId       BigInt?            @map("department_id")
+  isActive           Boolean            @default(true) @map("is_active")
+  rememberToken      String?            @map("remember_token") @db.VarChar(100)
+  createdAt          DateTime?          @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime?          @map("updated_at") @db.Timestamp(0)
+  role               Role               @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  department         Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  reports            Report[]
+  assignedReports    ReportAssignment[] @relation("AssignedUser")
+  createdAssignments ReportAssignment[] @relation("AssignedByUser")
+  uploadedImages     ReportImage[]
+  statusChanges      StatusHistory[]
+  notifications      UserNotification[]
+
+  @@index([isActive])
+  @@map("users")
+}
+
+model Category {
+  id           BigInt     @id @default(autoincrement())
+  name         String     @unique @db.VarChar(120)
+  description  String?
+  departmentId BigInt     @map("department_id")
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime?  @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime?  @map("updated_at") @db.Timestamp(0)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  reports      Report[]
+
+  @@index([isActive])
+  @@map("categories")
+}
+
+model Report {
+  id               BigInt             @id @default(autoincrement())
+  reportCode       String             @unique @map("report_code") @db.VarChar(24)
+  citizenId        BigInt             @map("citizen_id")
+  categoryId       BigInt             @map("category_id")
+  title            String             @db.VarChar(180)
+  description      String
+  location         String
+  district         String?            @db.VarChar(100)
+  sector           String?            @db.VarChar(100)
+  cell             String?            @db.VarChar(100)
+  village          String?            @db.VarChar(100)
+  latitude         Decimal?           @db.Decimal(10, 7)
+  longitude        Decimal?           @db.Decimal(10, 7)
+  status           String             @default("submitted") @db.VarChar(30)
+  priority         String             @default("normal") @db.VarChar(20)
+  createdAt        DateTime?          @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime?          @map("updated_at") @db.Timestamp(0)
+  deletedAt        DateTime?          @map("deleted_at") @db.Timestamp(0)
+  citizen          User               @relation(fields: [citizenId], references: [id], onDelete: Restrict)
+  category         Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assignments      ReportAssignment[]
+  images           ReportImage[]
+  statusHistories  StatusHistory[]
+  notifications    UserNotification[]
+
+  @@index([citizenId, createdAt])
+  @@index([categoryId, status])
+  @@index([district])
+  @@index([status])
+  @@index([priority])
+  @@map("reports")
+}
+
+model ReportAssignment {
+  id               BigInt     @id @default(autoincrement())
+  reportId         BigInt     @map("report_id")
+  departmentId     BigInt     @map("department_id")
+  assignedTo       BigInt?    @map("assigned_to")
+  assignedBy       BigInt     @map("assigned_by")
+  assignedAt       DateTime   @map("assigned_at") @db.Timestamp(0)
+  assignmentStatus String     @default("active") @map("assignment_status") @db.VarChar(20)
+  createdAt        DateTime?  @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime?  @map("updated_at") @db.Timestamp(0)
+  report           Report     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  department       Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  assignee         User?      @relation("AssignedUser", fields: [assignedTo], references: [id], onDelete: SetNull)
+  assigner         User       @relation("AssignedByUser", fields: [assignedBy], references: [id], onDelete: Restrict)
+
+  @@index([reportId, assignmentStatus])
+  @@index([assignmentStatus])
+  @@map("report_assignments")
+}
+
+model ReportImage {
+  id           BigInt    @id @default(autoincrement())
+  reportId     BigInt    @map("report_id")
+  uploadedBy   BigInt    @map("uploaded_by")
+  imagePath    String    @map("image_path") @db.VarChar(255)
+  originalName String    @map("original_name") @db.VarChar(255)
+  mimeType     String    @map("mime_type") @db.VarChar(100)
+  fileSize     Int       @map("file_size")
+  createdAt    DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime? @map("updated_at") @db.Timestamp(0)
+  report       Report    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  uploader     User      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@map("report_images")
+}
+
+model StatusHistory {
+  id             BigInt    @id @default(autoincrement())
+  reportId       BigInt    @map("report_id")
+  previousStatus String?   @map("previous_status") @db.VarChar(30)
+  newStatus      String    @map("new_status") @db.VarChar(30)
+  changedBy      BigInt    @map("changed_by")
+  remarks        String?
+  changedAt      DateTime  @map("changed_at") @db.Timestamp(0)
+  createdAt      DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime? @map("updated_at") @db.Timestamp(0)
+  report         Report    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  actor          User      @relation(fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@index([reportId, changedAt])
+  @@index([changedAt])
+  @@map("status_histories")
+}
+
+model UserNotification {
+  id        BigInt    @id @default(autoincrement())
+  userId    BigInt    @map("user_id")
+  reportId  BigInt?   @map("report_id")
+  type      String    @db.VarChar(50)
+  message   String    @db.VarChar(255)
+  readAt    DateTime? @map("read_at") @db.Timestamp(0)
+  createdAt DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(0)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report    Report?   @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([readAt])
+  @@map("user_notifications")
+}
+
+model PersonalAccessToken {
+  id            BigInt    @id @default(autoincrement())
+  tokenableType String    @map("tokenable_type")
+  tokenableId   BigInt    @map("tokenable_id")
+  name          String    @db.Text
+  token         String    @unique @db.VarChar(64)
+  abilities     String?   @db.Text
+  lastUsedAt    DateTime? @map("last_used_at") @db.Timestamp(0)
+  expiresAt     DateTime? @map("expires_at") @db.Timestamp(0)
+  createdAt     DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@index([tokenableType, tokenableId])
+  @@index([expiresAt])
+  @@map("personal_access_tokens")
+}

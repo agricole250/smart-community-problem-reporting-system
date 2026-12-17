@@ -4,7 +4,7 @@
 
 1. **Problem and scope (1 min):** Explain that citizens may not know which department handles a pothole, blocked drain, leak, or waste issue and may lack progress visibility. SCRS is a backend API proof of concept, not a government integration or emergency service.
 2. **Objectives and users (1 min):** Introduce citizens, department staff/managers, and administrators; explain role-specific access.
-3. **Technology and architecture (1 min):** Laravel 13/PHP, Sanctum, MySQL/MariaDB, Eloquent, Form Requests, policies, migrations, private storage, and OpenAPI. Point to [the ERD](erd.md).
+3. **Technology and architecture (1 min):** Node.js 22+, Express 5, JavaScript ES modules, Prisma, PostgreSQL on Neon, Zod validation, role/ownership authorization, private storage, and OpenAPI. Point to [the ERD](erd.md).
 4. **Database and routing (1 min):** Show `categories.department_id`, the report's category, and the active assignment. Explain that report creation, initial history, and assignment use a transaction.
 5. **Citizen API flow (2 min):**
    - `GET /api/v1/health`
@@ -34,9 +34,9 @@ The sample accounts are seeded only in local/testing environments. Set a private
 
 ## Swagger UI presentation
 
-1. Start the Laravel server and open `/api/docs` on the same host and port.
+1. Start the Node.js API with `npm start` and open `/api/docs/` on the same host and port.
 2. Expand `GET /health` and `GET /categories`, select **Try it out**, then **Execute**.
-3. Run **Login - citizen** before protected requests; the local Swagger UI automatically applies the returned bearer token for the current page session.
+3. Run **Login - citizen**. Swagger automatically authorizes the returned token for protected requests in the current page session.
 4. Run **POST /auth/logout** to revoke the current login token, then try **GET /auth/profile** to confirm the token is no longer accepted.
 5. The UI loads the OpenAPI definition from the same origin, so it avoids Swagger Editor's cross-origin requests. Its pinned Swagger UI assets load from jsDelivr and require internet access.
 
@@ -49,16 +49,16 @@ Users, roles, departments, categories, reports, assignments, and audit records h
 The API reads the active category's department and writes an active assignment together with the report and initial status-history record inside a transaction.
 
 **How are users authenticated and authorized?**  
-Sanctum issues opaque bearer tokens. Role middleware controls broad capabilities; the report policy additionally checks report ownership and active department assignment.
+The API issues opaque, revocable bearer tokens and stores their hashes. Role middleware controls broad capabilities; report authorization additionally checks ownership and active department assignment.
 
 **How are passwords and secrets protected?**  
-Laravel hashes passwords. Tokens are revocable and expire after 24 hours. `.env` holds application/database secrets and is excluded from Git. Production debug output is disabled.
+Passwords are hashed with bcrypt. Tokens are revocable and expire after 24 hours by default. `.env` holds application/database secrets and is excluded from Git. Production errors do not expose stack traces.
 
 **How are images protected?**  
 The API validates image MIME/extension and size, stores files outside the public directory, and serves them through a route that authorizes access to the report.
 
 **How is SQL injection prevented?**  
-Queries use Eloquent and parameterized query-builder values; no client string is concatenated into raw SQL.
+Database reads and writes use Prisma's parameterized operations; raw SQL is limited to the parameterized row lock used during status transitions.
 
 **What happens when an invalid status is requested?**  
 The workflow service checks the allowed transition while holding a database transaction/row lock. Invalid transitions return `422` and do not write history or change the report.
