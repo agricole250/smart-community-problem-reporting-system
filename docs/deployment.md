@@ -21,7 +21,7 @@ Do not add `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `APP_URL`, or other Laravel vari
 2. Select Node.js 22 or later if Vercel asks for a Node version.
 3. In the Vercel project, create or connect a **private** Blob store (Project → Storage → Create Storage → Blob → Private). Connect it to Production and Preview. Vercel supplies `BLOB_STORE_ID` and OIDC credentials to the deployed function.
 4. Add `DATABASE_URL` and `REPORT_IMAGE_STORAGE=vercel_blob` in Vercel's secure environment-variable settings. Paste secrets directly into Vercel; never share them in chat or commit them.
-5. Deploy. Vercel detects the default Express export at `src/index.js`; `postinstall` generates Prisma Client. No schema migration, reset, push, or seed command is part of the build.
+5. Deploy. Vercel detects the default Express export at `src/index.js`; `vercel.json` explicitly includes the OpenAPI YAML file read during app startup, and `postinstall` generates Prisma Client. No schema migration, reset, push, or seed command is part of the build.
 6. After deployment, verify `/api/v1/health`, `/api/v1/categories`, `/api/v1/openapi.yaml`, and `/api/docs/`.
 7. Log in using a valid account and test an authenticated report-image upload and download before sending production traffic.
 

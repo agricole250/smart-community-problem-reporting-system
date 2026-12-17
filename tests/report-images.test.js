@@ -5,7 +5,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { createReportImageService } from '../src/services/report-images.js';
 
-const pngBytes = Buffer.from('89504e470d0a1a0a', 'hex');
+const pngBytes = Buffer.from(
+  '89504e470d0a1a0a0000000d4948445200000001000000010806000000',
+  'hex',
+);
 
 test('private Blob storage uploads, reads, and deletes report images by stable pathname', async () => {
   const calls = [];

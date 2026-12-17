@@ -14,7 +14,7 @@
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:images:to-blob": "node scripts/migrate-report-images-to-blob.js"
+    "db:images:to-blob": "node --env-file=.env.local scripts/migrate-report-images-to-blob.js"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
