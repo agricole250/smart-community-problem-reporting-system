@@ -1,23 +1,26 @@
-name: Tests
+name: Node.js CI
 
 on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  laravel-tests:
+  tests:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/setup-node@v4
         with:
-          php-version: '8.4'
-          extensions: bcmath, curl, fileinfo, mbstring, pdo_sqlite, sqlite3
-          coverage: none
+          node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
-      - name: Run feature and unit tests
-        run: php artisan test
-      - name: Check PHP formatting
-        run: vendor/bin/pint --test app bootstrap/app.php config/app.php config/sanctum.php database/factories/UserFactory.php database/migrations/0001_01_01_000000_create_roles_and_departments_tables.php database/migrations/0001_01_01_000001_create_users_table.php database/migrations/2026_12_16_000000_create_categories_and_reports_tables.php database/migrations/2026_12_16_000001_create_report_workflow_tables.php database/seeders routes/api.php routes/web.php tests/Feature/Api/V1
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Validate Prisma schema
+        run: npm run db:validate
