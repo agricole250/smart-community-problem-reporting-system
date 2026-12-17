@@ -14,7 +14,7 @@ import {
   transitionReport,
 } from '../services/report-workflow.js';
 import {
-  getReportImagePath,
+  getReportImage,
   deleteReportImageFile,
   removeReportImageFileIfPresent,
   saveReportImage,
@@ -474,7 +474,7 @@ export function createReportsController(prisma) {
         'Content-Disposition',
         `attachment; filename="${encodeURIComponent(image.originalName.replace(/["\\]/g, '_'))}"`,
       );
-      return res.sendFile(getReportImagePath(image.imagePath));
+      return res.send(await getReportImage(image.imagePath));
     },
 
     async deleteImage(req, res) {

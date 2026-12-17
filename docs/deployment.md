@@ -1,56 +1,58 @@
-# Node.js Deployment Guide
+# Vercel Deployment Guide
 
-The API runs on Node.js and connects to the existing Neon PostgreSQL database. No hosting account or live application URL has been configured or verified in this project.
+The API is prepared for Vercel's Express runtime and connects to the existing Neon PostgreSQL database. A Vercel project or deployment has not been configured or verified yet.
 
-## Requirements
+## Never upload `.env`
 
-- Node.js 22 or later.
-- A host that supports Express applications and outbound TLS connections to Neon.
-- A secret/environment-variable manager for the database connection string.
-- Private persistent storage for report evidence, or an explicitly configured compatible private storage service.
+Do not upload the local `.env` file or paste its contents into source control. It contains legacy Laravel values as well as local configuration. In Vercel, add only the values the Node API needs through **Project → Settings → Environment Variables**:
 
-Do not use PHP-only shared hosting for this application.
+| Variable | Required | Value |
+|---|---|---|
+| `DATABASE_URL` | Yes | The current rotated Neon connection string, with SSL enabled. Set for Production and Preview. |
+| `REPORT_IMAGE_STORAGE` | Yes | Set to `vercel_blob` after connecting a **private** Vercel Blob store. |
+| `TOKEN_EXPIRATION_MINUTES` | No | Defaults to `1440` (24 hours). |
+| `CORS_ORIGIN` | No | Defaults to `*`; set to the exact frontend origin when one is deployed. |
 
-## Environment
+Do not add `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `APP_URL`, or other Laravel variables. `NODE_ENV` and `PORT` are managed by Vercel. For Preview, use a separate Neon branch/database if you need to isolate test data; otherwise preview calls may access production data.
 
-Configure these values in the hosting provider; do not upload the local `.env`:
+## Import and deploy
 
-```dotenv
-NODE_ENV=production
-PORT=8000
-DATABASE_URL=postgresql://USERNAME:PASSWORD@YOUR_NEON_HOST/neondb?sslmode=require
-TOKEN_EXPIRATION_MINUTES=1440
-STORAGE_PATH=/path/to/private/persistent/storage
-CORS_ORIGIN=https://YOUR_FRONTEND_ORIGIN
-```
+1. Import the GitHub repository into Vercel and select the repository root as the **Root Directory**.
+2. Select Node.js 22 or later if Vercel asks for a Node version.
+3. In the Vercel project, create or connect a **private** Blob store (Project → Storage → Create Storage → Blob → Private). Connect it to Production and Preview. Vercel supplies `BLOB_STORE_ID` and OIDC credentials to the deployed function.
+4. Add `DATABASE_URL` and `REPORT_IMAGE_STORAGE=vercel_blob` in Vercel's secure environment-variable settings. Paste secrets directly into Vercel; never share them in chat or commit them.
+5. Deploy. Vercel detects the default Express export at `src/index.js`; `postinstall` generates Prisma Client. No schema migration, reset, push, or seed command is part of the build.
+6. After deployment, verify `/api/v1/health`, `/api/v1/categories`, `/api/v1/openapi.yaml`, and `/api/docs/`.
+7. Log in using a valid account and test an authenticated report-image upload and download before sending production traffic.
 
-Use the provider's current Neon connection string, including its required TLS options. Never place credentials in source control, API documentation, screenshots, or deployment logs. Restrict `CORS_ORIGIN` to the actual frontend origin when a frontend is deployed.
+## Neon database safety
 
-## Build and start
+`prisma/schema.prisma` maps the existing populated Neon schema. Do not run `prisma db push`, migrate, reset, seed, or import commands against Neon as part of deployment. Keep Preview deployments isolated from Production when testing writes.
 
-1. Configure the environment variables and a private persistent volume for `STORAGE_PATH`.
-2. Deploy the repository with Node.js 22 or later.
-3. Install locked dependencies and generate Prisma Client:
+## Existing report images
 
-   ```sh
-   npm ci
-   npm run db:generate
+Vercel Functions do not provide durable writable local storage. New uploads use the connected private Blob store; private reads and deletes continue to pass through the API's existing authorization checks. Image records keep their existing `image_path` values, so existing local images must be copied to Blob under those same paths before they can be downloaded on Vercel.
+
+The migration script reads existing `report_images` rows and local files, then uploads each file to the private Blob store using the current path as its Blob pathname. It does **not** update or write to Neon:
+
+1. Make sure `storage/app/private/report-images` still contains the original files and that the local `DATABASE_URL` points to the correct Neon database.
+2. Connect the private Blob store to the Vercel project and enable the read-write token environment variable for that connection if the local migration command needs it. Never paste the token into chat or source control.
+3. Pull the Vercel environment into an ignored local file, then run the uploader:
+
+   ```powershell
+   vercel env pull .env.local
+   npm.cmd run db:images:to-blob
    ```
 
-4. Start the service with `npm start`; the host-provided `PORT` is used.
-5. Verify `/api/v1/health`, `/api/v1/categories`, `/api/v1/openapi.yaml`, and `/api/docs/` over HTTPS.
-6. Exercise login and authenticated endpoints with a valid test account before declaring deployment complete.
+   Ensure the migration process can read `BLOB_READ_WRITE_TOKEN` locally. If credentials are only present in Vercel's runtime, run the uploader from an authorized environment with Blob credentials instead. The command uploads image bytes but makes no Neon database changes.
+4. Deploy and verify downloads for existing images. Keep the local originals until verification is complete.
 
-## Database and files
-
-`prisma/schema.prisma` maps the existing PostgreSQL tables. The deployed database already contains project records; do not run `prisma db push`, migrations, reset, seeding, or import commands as part of routine deployment. A future schema modification must be planned separately, reviewed for compatibility, and backed up before applying it.
-
-Report evidence is private and is not served as static public content. Preserve existing files from `storage/app/private/report-images` when moving the service. If the host's local disk is ephemeral, configure private persistent storage before enabling image uploads. Keep the volume inaccessible to direct public requests.
+Image uploads are capped at 4 MiB to stay below Vercel Functions' request-body limit, including multipart overhead.
 
 ## Operational checks
 
-- Keep `NODE_ENV=production` and review provider logs for startup/database errors.
-- Use HTTPS for clients and protect environment variables and backups.
-- Monitor the health endpoint and Neon connectivity.
-- Confirm token expiration and CORS values match the deployment requirements.
-- Do not publish a live API URL until the deployed health endpoint and a complete authenticated workflow have been verified.
+- Use HTTPS and keep the Neon URL in Vercel's encrypted environment variables.
+- Review Vercel runtime logs and Neon availability when diagnosing 500 responses.
+- Use a separate database or Neon branch for previews.
+- Treat screenshots containing passwords, API tokens, database URLs, or keys as credential exposure and rotate those values.
+- Do not claim production readiness until the API and private image storage have both been tested on the deployment.

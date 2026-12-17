@@ -543,7 +543,7 @@ paths:
                 - $ref: '#/components/schemas/ReportCreate'
                 - type: object
                   properties:
-                    image: { type: string, format: binary, description: Optional JPEG, PNG, or WebP up to 5 MB }
+                    image: { type: string, format: binary, description: Optional JPEG, PNG, or WebP up to 4 MB }
       responses:
         '201':
           $ref: '#/components/responses/Success'
@@ -1166,4 +1166,4 @@ components:
         image:
           type: string
           format: binary
-          description: JPEG, PNG, or WebP image up to 5 MB.
+          description: JPEG, PNG, or WebP image up to 4 MB.

@@ -40,7 +40,7 @@ The default API base is `http://localhost:8000/api/v1`. The unauthenticated heal
 
 Prisma models map to the existing PostgreSQL tables and preserve their current data. No schema reset, seed, or migration is required to start the API. Do not run `prisma db push`, `prisma migrate reset`, or other schema-changing commands against Neon unless a separately approved schema change explicitly requires it. This project has no seed command.
 
-Report images are stored outside the public webroot under `storage/app/private/report-images` by default. Preserve this directory and its files when moving the application. Configure `STORAGE_PATH` and use private persistent storage in production.
+Report images are stored outside the public webroot under `storage/app/private/report-images` by default. Preserve this directory and its files when moving the application. Configure `STORAGE_PATH` locally; Vercel deployments use a connected private Vercel Blob store.
 
 ## Project structure
 
@@ -92,7 +92,7 @@ The OpenAPI contract and Postman examples use local placeholders. Configure vali
 
 ## Deployment
 
-Set `NODE_ENV=production`, `PORT`, `DATABASE_URL`, `TOKEN_EXPIRATION_MINUTES`, `STORAGE_PATH`, and a specific `CORS_ORIGIN` in the hosting provider's secret/environment settings. Use a Node.js host that supports outbound TLS connections to Neon and private persistent file storage for report evidence. See [docs/deployment.md](docs/deployment.md); deployment is not claimed complete until the deployed health endpoint is verified.
+For Vercel, add `DATABASE_URL`, connect a private Blob store, and set `REPORT_IMAGE_STORAGE=vercel_blob` through project environment settings; do not upload `.env`. See [docs/deployment.md](docs/deployment.md).
 
 ## Assessment material
 

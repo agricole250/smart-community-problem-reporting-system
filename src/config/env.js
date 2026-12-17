@@ -7,6 +7,9 @@ const environmentSchema = z.object({
   DATABASE_URL: z.string().url(),
   TOKEN_EXPIRATION_MINUTES: z.coerce.number().int().positive().default(1440),
   STORAGE_PATH: z.string().default('storage/app/private'),
+  REPORT_IMAGE_STORAGE: z.enum(['local', 'vercel_blob']).default(
+    process.env.VERCEL ? 'vercel_blob' : 'local',
+  ),
   CORS_ORIGIN: z.string().default('*'),
 });
 
