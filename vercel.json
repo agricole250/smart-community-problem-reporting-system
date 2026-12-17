@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run db:generate",
   "functions": {
+    "src/app.js": {
+      "includeFiles": "docs/openapi.yaml"
+    },
     "src/index.js": {
       "includeFiles": "docs/openapi.yaml"
     }

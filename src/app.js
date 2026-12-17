@@ -51,3 +51,4 @@ export function createApp(database = prisma) {
 }
 
 export const app = createApp();
+export default app;

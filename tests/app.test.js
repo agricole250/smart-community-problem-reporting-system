@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import request from 'supertest';
-import { createApp } from '../src/app.js';
+import defaultApp, { createApp } from '../src/app.js';
 
 const app = createApp({});
+
+test('default Express export serves the health endpoint', async () => {
+  const response = await request(defaultApp).get('/api/v1/health');
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data, { status: 'ok', version: 'v1' });
+});
 
 test('health endpoint reports API availability', async () => {
   const response = await request(app).get('/api/v1/health');
