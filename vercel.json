@@ -3,10 +3,10 @@
   "buildCommand": "npm run db:generate",
   "functions": {
     "src/app.js": {
-      "includeFiles": "docs/openapi.yaml"
+      "includeFiles": "{docs/openapi.yaml,node_modules/swagger-ui-dist/**}"
     },
     "src/index.js": {
-      "includeFiles": "docs/openapi.yaml"
+      "includeFiles": "{docs/openapi.yaml,node_modules/swagger-ui-dist/**}"
     }
   }
 }

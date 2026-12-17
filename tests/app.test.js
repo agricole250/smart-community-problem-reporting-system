@@ -21,11 +21,17 @@ test('health endpoint reports API availability', async () => {
 
 test('Swagger UI and the raw OpenAPI document are served', async () => {
   const uiResponse = await request(app).get('/api/docs/');
+  const stylesheetResponse = await request(app).get('/api/docs/swagger-ui.css');
+  const bundleResponse = await request(app).get('/api/docs/swagger-ui-bundle.js');
   const initializationResponse = await request(app).get('/api/docs/swagger-ui-init.js');
   const documentResponse = await request(app).get('/api/v1/openapi.yaml');
 
   assert.equal(uiResponse.status, 200);
   assert.match(uiResponse.text, /swagger-ui/);
+  assert.equal(stylesheetResponse.status, 200);
+  assert.match(stylesheetResponse.headers['content-type'], /text\/css/);
+  assert.equal(bundleResponse.status, 200);
+  assert.match(bundleResponse.headers['content-type'], /javascript/);
   assert.equal(initializationResponse.status, 200);
   assert.match(initializationResponse.text, /preauthorizeApiKey/);
   assert.match(initializationResponse.text, /"responseInterceptor": function \(response\)/);
