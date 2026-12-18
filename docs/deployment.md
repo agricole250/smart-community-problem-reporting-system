@@ -32,7 +32,7 @@ Do not add `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `APP_URL`, or other Laravel vari
 Deploy the API first and verify its health endpoint. Then create a second Vercel project from this same GitHub repository:
 
 1. Set **Root Directory** to `web` and the framework preset to **Vite**.
-2. Use `npm run build` as the build command and `dist` as the output directory.
+2. The frontend's `web/vercel.json` sets the Vite framework, `npm run build` command, and `dist` output directory.
 3. The deployed API base URL is `https://smartcp.vercel.app/api/v1`. The frontend uses this production default; set `VITE_API_BASE_URL` in the frontend project if the API URL changes. Do not include a trailing slash.
 4. The Documentation link defaults to the live Swagger UI at `https://smartcp.vercel.app/api/docs/`. Optionally set `VITE_DOCUMENTATION_URL` in the frontend project to your preferred documentation page.
 5. Deploy the frontend. Its **System Link** points to the frontend's own domain; **API / GitHub** points to this repository.
