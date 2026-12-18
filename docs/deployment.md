@@ -1,6 +1,6 @@
 # Vercel Deployment Guide
 
-The API is prepared for Vercel's Express runtime and connects to the existing Neon PostgreSQL database. A Vercel project or deployment has not been configured or verified yet.
+The API is deployed on Vercel at `https://smartcp.vercel.app/` and connects to the existing Neon PostgreSQL database. Its health endpoint and Swagger UI have been verified.
 
 The browser frontend lives in `web/` and is deployed as a separate Vercel project from the API.
 
@@ -29,7 +29,9 @@ Do not add `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `APP_URL`, or other Laravel vari
 
 ## Frontend Vercel deployment
 
-Deploy the API first and verify its health endpoint. Then create a second Vercel project from this same GitHub repository:
+The frontend is deployed as the separate Vercel project `smart-community-problem-reporting-system-6zva`, rooted at `web/`. Its production URL is [https://smart-community-problem-reporting-s-beta.vercel.app/](https://smart-community-problem-reporting-s-beta.vercel.app/). The API documentation is [https://smartcp.vercel.app/api/docs/](https://smartcp.vercel.app/api/docs/).
+
+For a fresh deployment, deploy the API first and verify its health endpoint. Then create a second Vercel project from this same GitHub repository:
 
 1. Set **Root Directory** to `web` and the framework preset to **Vite**.
 2. The frontend's `web/vercel.json` sets the Vite framework, `npm run build` command, and `dist` output directory.

@@ -10,6 +10,12 @@ SCRS provides a browser frontend and a versioned REST API for reporting communit
 - OpenAPI 3 with Swagger UI and Node's built-in test runner
 - React, Vite, and Tailwind CSS 4 browser frontend in `web/`
 
+## Live links
+
+- **System:** [Open the SCRS frontend](https://smart-community-problem-reporting-s-beta.vercel.app/)
+- **API source:** [GitHub repository](https://github.com/agricole250/smart-community-problem-reporting-system)
+- **API documentation:** [Swagger UI](https://smartcp.vercel.app/api/docs/)
+
 ## Local setup
 
 1. Install Node.js 22+ and npm.
