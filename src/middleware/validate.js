@@ -16,7 +16,11 @@ export function validate(schema, source = 'body') {
       throw badRequest('The given data was invalid.', errors);
     }
 
-    req[source] = result.data;
+    if (source === 'query') {
+      req.validatedQuery = result.data;
+    } else {
+      req[source] = result.data;
+    }
     next();
   };
 }

@@ -77,7 +77,8 @@ function userCanEdit(user, report) {
 export function createReportsController(prisma) {
   return {
     async list(req, res) {
-      const { page, perPage, skip } = pagination(req.query);
+      const query = req.validatedQuery ?? req.query;
+      const { page, perPage, skip } = pagination(query);
       const where = { deletedAt: null };
       const role = req.user.role.slug;
 
@@ -96,17 +97,17 @@ export function createReportsController(prisma) {
         }
       }
 
-      if (req.query.status) where.status = req.query.status;
-      const categoryId = parseNullableInteger(req.query.category_id);
-      if (req.query.category_id && !categoryId) {
+      if (query.status) where.status = query.status;
+      const categoryId = parseNullableInteger(query.category_id);
+      if (query.category_id && !categoryId) {
         throw badRequest('The given data was invalid.', {
           category_id: ['The category id must be a positive integer.'],
         });
       }
       if (categoryId) where.categoryId = categoryId;
-      if (req.query.district) where.district = req.query.district;
-      if (req.query.search?.trim()) {
-        const search = req.query.search.trim();
+      if (query.district) where.district = query.district;
+      if (query.search?.trim()) {
+        const search = query.search.trim();
         where.OR = [
           { reportCode: { contains: search, mode: 'insensitive' } },
           { title: { contains: search, mode: 'insensitive' } },
@@ -135,7 +136,7 @@ export function createReportsController(prisma) {
     },
 
     async myReports(req, res) {
-      const { page, perPage, skip } = pagination(req.query);
+      const { page, perPage, skip } = pagination(req.validatedQuery ?? req.query);
       const where = { citizenId: req.user.id, deletedAt: null };
       const [reports, total] = await prisma.$transaction([
         prisma.report.findMany({
@@ -163,7 +164,7 @@ export function createReportsController(prisma) {
         throw forbidden('An active department is required.');
       }
 
-      const { page, perPage, skip } = pagination(req.query);
+      const { page, perPage, skip } = pagination(req.validatedQuery ?? req.query);
       const where = {
         deletedAt: null,
         assignments: {

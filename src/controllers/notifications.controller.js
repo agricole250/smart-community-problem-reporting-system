@@ -13,8 +13,9 @@ function notificationId(value) {
 export function createNotificationsController(prisma) {
   return {
     async list(req, res) {
-      const page = req.query.page ?? 1;
-      const perPage = req.query.per_page ?? 20;
+      const query = req.validatedQuery ?? req.query;
+      const page = query.page ?? 1;
+      const perPage = query.per_page ?? 20;
       const skip = (page - 1) * perPage;
       const where = { userId: req.user.id };
       const [notifications, total] = await prisma.$transaction([

@@ -112,6 +112,39 @@ test('a report outside the authenticated citizen account remains forbidden', asy
   assert.equal(response.status, 403);
 });
 
+test('a citizen can load their paginated reports with Express 5 query validation', async () => {
+  const user = {
+    ...departmentUser(),
+    id: 7n,
+    role: { id: 4n, slug: 'citizen', name: 'Citizen' },
+    departmentId: null,
+    department: null,
+  };
+  const prisma = prismaForReport({ user, report: assignedReport() });
+  let reportQuery;
+  prisma.report.findMany = async (query) => {
+    reportQuery = query;
+    return [];
+  };
+  prisma.report.count = async () => 0;
+  prisma.$transaction = async (operations) => Promise.all(operations);
+  const app = createApp(prisma);
+
+  const response = await request(app)
+    .get('/api/v1/my-reports?page=2&per_page=5')
+    .set('Authorization', 'Bearer test-token');
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.meta, {
+    current_page: 2,
+    last_page: 1,
+    per_page: 5,
+    total: 0,
+  });
+  assert.equal(reportQuery.skip, 5);
+  assert.equal(reportQuery.take, 5);
+});
+
 test('expired bearer tokens are rejected before user lookup', async () => {
   const prisma = prismaForReport({
     user: departmentUser(),
