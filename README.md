@@ -1,6 +1,6 @@
 # Smart Community Problem Reporting System
 
-SCRS is a backend-only, versioned REST API for reporting community problems and tracking them through department review and resolution. Citizens can submit and follow reports; authorized staff can manage assignments and status history. This demonstration system does not submit complaints to a government office or replace emergency services.
+SCRS provides a browser frontend and a versioned REST API for reporting community problems and tracking them through department review and resolution. Citizens can submit and follow reports; authorized staff can manage assignments and status history. This demonstration system does not submit complaints to a government office or replace emergency services.
 
 ## Technology
 
@@ -8,6 +8,7 @@ SCRS is a backend-only, versioned REST API for reporting community problems and 
 - Prisma ORM 6 with PostgreSQL hosted by Neon
 - Zod request validation, bearer-token authentication, and private image storage
 - OpenAPI 3 with Swagger UI and Node's built-in test runner
+- React, Vite, and Tailwind CSS 4 browser frontend in `web/`
 
 ## Local setup
 
@@ -34,6 +35,17 @@ SCRS is a backend-only, versioned REST API for reporting community problems and 
 
    For development with automatic restarts, run `npm.cmd run dev`.
 
+5. In another terminal, start the frontend:
+
+   ```powershell
+   Set-Location web
+   Copy-Item .env.example .env
+   npm.cmd ci
+   npm.cmd run dev
+   ```
+
+   The frontend uses `http://localhost:8000/api/v1` by default in development. Set `VITE_API_BASE_URL` in `web/.env` to override it.
+
 The default API base is `http://localhost:8000/api/v1`. The unauthenticated health check is `/health`, and interactive Swagger UI is available at [http://localhost:8000/api/docs/](http://localhost:8000/api/docs/). The raw OpenAPI document is served at `/api/v1/openapi.yaml`.
 
 ## Existing Neon database
@@ -56,6 +68,7 @@ src/
   serializers/          Stable API response shapes
   services/             Report workflow and private image operations
 tests/                  HTTP smoke and regression tests
+web/                    React frontend for citizens, staff, and administrators
 docs/                   OpenAPI contract and project guidance
 storage/app/private/    Private report evidence (kept out of Git)
 ```
@@ -92,7 +105,7 @@ The OpenAPI contract and Postman examples use local placeholders. Configure vali
 
 ## Deployment
 
-For Vercel, add `DATABASE_URL`, connect a private Blob store, and set `REPORT_IMAGE_STORAGE=vercel_blob` through project environment settings; do not upload `.env`. See [docs/deployment.md](docs/deployment.md).
+Deploy the API and frontend as separate Vercel projects. Add `DATABASE_URL`, connect a private Blob store, and set `REPORT_IMAGE_STORAGE=vercel_blob` through the API project's environment settings; do not upload `.env`. Set `VITE_API_BASE_URL` in the frontend project after the API is deployed. See [docs/deployment.md](docs/deployment.md).
 
 ## Assessment material
 

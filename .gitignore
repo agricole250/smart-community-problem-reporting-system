@@ -8,6 +8,7 @@ node_modules/
 
 # Test/build output
 coverage/
+web/dist/
 npm-debug.log*
 
 # Prisma generated client

@@ -2,6 +2,8 @@
 
 The API is prepared for Vercel's Express runtime and connects to the existing Neon PostgreSQL database. A Vercel project or deployment has not been configured or verified yet.
 
+The browser frontend lives in `web/` and is deployed as a separate Vercel project from the API.
+
 ## Never upload `.env`
 
 Do not upload the local `.env` file or paste its contents into source control. It contains legacy Laravel values as well as local configuration. In Vercel, add only the values the Node API needs through **Project → Settings → Environment Variables**:
@@ -24,6 +26,20 @@ Do not add `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `APP_URL`, or other Laravel vari
 5. Deploy. Vercel detects the default Express export from `src/app.js`; `src/index.js` re-exports the same app. The configured build command explicitly generates Prisma Client because `.npmrc` disables install lifecycle scripts, and `vercel.json` includes the OpenAPI YAML file read during app startup. No schema migration, reset, push, or seed command is part of the build.
 6. After deployment, verify `/api/v1/health`, `/api/v1/categories`, `/api/v1/openapi.yaml`, and `/api/docs/`.
 7. Log in using a valid account and test an authenticated report-image upload and download before sending production traffic.
+
+## Frontend Vercel deployment
+
+Deploy the API first and verify its health endpoint. Then create a second Vercel project from this same GitHub repository:
+
+1. Set **Root Directory** to `web` and the framework preset to **Vite**.
+2. Use `npm run build` as the build command and `dist` as the output directory.
+3. The deployed API base URL is `https://smartcp.vercel.app/api/v1`. The frontend uses this production default; set `VITE_API_BASE_URL` in the frontend project if the API URL changes. Do not include a trailing slash.
+4. The Documentation link defaults to the live Swagger UI at `https://smartcp.vercel.app/api/docs/`. Optionally set `VITE_DOCUMENTATION_URL` in the frontend project to your preferred documentation page.
+5. Deploy the frontend. Its **System Link** points to the frontend's own domain; **API / GitHub** points to this repository.
+6. Copy the frontend's production origin (scheme and hostname only) into the API project's `CORS_ORIGIN` environment variable. If allowing multiple origins, separate them with commas. Redeploy the API after changing its environment variables.
+7. Test registration/login, report creation, private image access, role permissions, and logout from the deployed frontend. Keep Neon credentials and Blob tokens only in the API project's secure environment settings.
+
+The frontend does not contain API credentials. `VITE_API_BASE_URL` is a public endpoint, not a secret. Confirm the production API's `CORS_ORIGIN` allows the frontend's Vercel domain; otherwise browser requests will be blocked even if the API is healthy.
 
 ## Neon database safety
 
